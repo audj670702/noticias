@@ -12,7 +12,68 @@
 </head>
 <body>
 <header>Canal Foro CX · Noticias</header>
-<main><h1>Noticias</h1><p>Plataforma informativa en preparación.</p></main>
-<footer>Inicialización 0.0.1 · Powered by SCaD</footer>
+<main><h1>Noticias</h1><p>Plataforma informativa en preparación.</p><p id="sessionStatus" role="status"></p>
+<button id="login" type="button" hidden>Iniciar sesión</button>
+<button id="logout" type="button" hidden>Cerrar sesión</button>
+<button id="retry" type="button" hidden>Reintentar</button></main>
+<footer>MRD 0.0.2 · Powered by SCaD</footer>
+<script type="module">
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './js/auth.js';
+
+const status = document.querySelector('#sessionStatus');
+const login = document.querySelector('#login');
+const exit = document.querySelector('#logout');
+const retry = document.querySelector('#retry');
+captureTokenFromHash();
+
+function showLogin() {
+  status.textContent = '';
+  login.hidden = false;
+}
+
+async function context(token) {
+  return fetch(`${API_BASE}/mrdPwaContext`, {
+    cache: 'no-store', credentials: 'omit',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+async function verify() {
+  retry.hidden = true;
+  if (!hasToken()) return showLogin();
+  status.textContent = 'Verificando sesión…';
+  try {
+    await refreshToken();
+    let token = authToken();
+    if (!token && !hasToken()) return showLogin();
+    if (!token) throw new Error();
+    let result = await context(token);
+    if (result.status === 401) {
+      await refreshToken({ force: true });
+      token = authToken();
+      if (token) result = await context(token);
+    }
+    if (result.status === 401 && !token && hasToken()) throw new Error();
+    if (result.status === 401 || result.status === 403) {
+      forgetSession();
+      return showLogin();
+    }
+    const data = await result.json();
+    if (!result.ok || !data.ok) throw new Error();
+    status.textContent = 'Sesión iniciada como ' + data.nombreVisible;
+    exit.hidden = false;
+  } catch (_) {
+    status.textContent = 'No fue posible verificar la sesión.';
+    retry.hidden = false;
+  }
+}
+
+login.onclick = () => {
+  if (!startLogin()) status.textContent = 'Espera unos minutos antes de volver a iniciar sesión.';
+};
+exit.onclick = logout;
+retry.onclick = verify;
+verify();
+</script>
 </body>
 </html>
