@@ -8,20 +8,41 @@
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#142d44;background:#f1f4f7}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}header{background:#142d44;color:white;border-bottom:3px solid #e78132;padding:16px 24px;font-weight:700}main{width:min(640px,100%);margin:auto;padding:32px 24px;text-align:center}h1{font-size:32px;margin:0 0 12px}p{color:#617385}footer{text-align:center;font-size:12px;color:#617385;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account{margin-inline-start:auto;display:grid;justify-items:end;gap:6px;min-width:0;text-align:right}
+.account button{font:inherit;font-size:.875rem;line-height:1.2;padding:8px 12px;border:1px solid #d4e0eb;border-radius:6px;background:#fff;color:#142d44;cursor:pointer}
+.account button:focus-visible{outline:2px solid #e78132;outline-offset:3px}
+.identity{display:grid;justify-items:end;gap:4px;min-width:0;padding:8px 10px;border:1px solid #7890a6;border-radius:8px;background:#203e58}
+.identity[hidden]{display:none}
+.identity strong{font-size:.875rem;overflow-wrap:anywhere}
+.identity button{padding:4px 0;border:0;background:transparent;color:#fff;text-decoration:underline;font-size:.75rem}
+.session-status{margin:0;color:#fff;font-size:.8rem;font-weight:400}
+.session-status:empty{display:none}
+@media(max-width:480px){header{padding:12px;gap:8px}.brand{font-size:.875rem}}
 </style>
 </head>
 <body>
-<header>Canal Foro CX · Noticias</header>
-<main><h1>Noticias</h1><p>Plataforma informativa en preparación.</p><p id="sessionStatus" role="status"></p>
-<button id="login" type="button" hidden>Iniciar sesión</button>
-<button id="logout" type="button" hidden>Cerrar sesión</button>
-<button id="retry" type="button" hidden>Reintentar</button></main>
-<footer>MRD 0.0.2 · Powered by SCaD</footer>
+<header>
+  <span class="brand">Canal Foro CX · Noticias</span>
+  <div class="account" aria-label="Cuenta">
+    <p class="session-status" id="sessionStatus" role="status"></p>
+    <button id="login" type="button" hidden>Iniciar sesión</button>
+    <div class="identity" id="identity" hidden>
+      <strong id="accountName"></strong>
+      <button id="logout" type="button">Cerrar sesión</button>
+    </div>
+    <button id="retry" type="button" hidden>Reintentar</button>
+  </div>
+</header>
+<main><h1>Noticias</h1><p>Plataforma informativa en preparación.</p></main>
+<footer>MRD 0.0.3 · Powered by SCaD</footer>
 <script type="module">
 import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './js/auth.js';
 
 const status = document.querySelector('#sessionStatus');
 const login = document.querySelector('#login');
+const identity = document.querySelector('#identity');
+const accountName = document.querySelector('#accountName');
 const exit = document.querySelector('#logout');
 const retry = document.querySelector('#retry');
 captureTokenFromHash();
@@ -60,8 +81,9 @@ async function verify() {
     }
     const data = await result.json();
     if (!result.ok || !data.ok) throw new Error();
-    status.textContent = 'Sesión iniciada como ' + data.nombreVisible;
-    exit.hidden = false;
+    status.textContent = '';
+    accountName.textContent = data.nombreVisible;
+    identity.hidden = false;
   } catch (_) {
     status.textContent = 'No fue posible verificar la sesión.';
     retry.hidden = false;
