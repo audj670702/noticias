@@ -19,6 +19,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .session-status{margin:0;color:#fff;font-size:.8rem;font-weight:400}
 .session-status:empty{display:none}
 @media(max-width:480px){header{padding:12px;gap:8px}.brand{font-size:.875rem}}
+.panel-link{display:inline-block;margin-top:12px;padding:10px 16px;border-radius:6px;background:#142d44;color:#fff;font-weight:700;text-decoration:none}
+.panel-link:focus-visible{outline:2px solid #c46114;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -34,8 +36,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
     <button id="retry" type="button" hidden>Reintentar</button>
   </div>
 </header>
-<main><h1>Noticias</h1><p>Plataforma informativa en preparación.</p></main>
-<footer>MRD 0.0.3 · Powered by SCaD</footer>
+<main>
+  <section id="publicLanding">
+    <h1>Noticias</h1>
+    <p>Plataforma informativa en preparación.</p>
+  </section>
+  <section id="workspace" hidden>
+    <h1>Mesa de Redacción Digital</h1>
+    <a class="panel-link" href="https://www.scad.mx/panel-mrd">Abrir panel de redacción</a>
+  </section>
+</main>
+<footer>MRD 0.0.4 · Powered by SCaD</footer>
 <script type="module">
 import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './js/auth.js';
 
@@ -84,6 +95,8 @@ async function verify() {
     status.textContent = '';
     accountName.textContent = data.nombreVisible;
     identity.hidden = false;
+    document.querySelector('#publicLanding').hidden = true;
+    document.querySelector('#workspace').hidden = false;
   } catch (_) {
     status.textContent = 'No fue posible verificar la sesión.';
     retry.hidden = false;
